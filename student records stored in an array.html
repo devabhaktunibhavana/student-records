@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Student Records - DOM vs Virtual DOM</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f2f2f2; padding: 20px; }
+    .box { background: white; padding: 20px; border-radius: 8px; width: 500px; box-shadow: 0px 0px 10px rgba(0,0,0,0.2); }
+    button { padding: 10px; margin: 5px; background: #0078d7; color: white; border: none; border-radius: 4px; cursor: pointer; }
+    button:hover { background: #005a9e; }
+    ul { list-style-type: none; padding: 0; }
+    li { padding: 5px; border-bottom: 1px solid #ddd; }
+    .updated { background: #ffff99; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>Student Records</h2>
+    <button onclick="renderDirectDOM()">Re-render with Direct DOM</button>
+    <button onclick="updateVirtualDOM()">Update with Virtual DOM</button>
+    <ul id="studentList"></ul>
+  </div>
+
+  <script>
+    // Initial student records
+    let students = [
+      "Ravi", "Sita", "Arjun", "Meena", "Kiran",
+      "Anita", "Rahul", "Priya", "Vijay", "Sneha"
+    ];
+
+    // Virtual DOM copy
+    let oldVDOM = [];
+
+    // Direct DOM re-render: rebuilds entire list
+    function renderDirectDOM() {
+      const list = document.getElementById("studentList");
+      list.innerHTML = ""; // clear everything
+      students.forEach(name => {
+        const li = document.createElement("li");
+        li.textContent = name;
+        list.appendChild(li);
+      });
+    }
+
+    // Virtual DOM update: only updates changed records
+    function updateVirtualDOM() {
+      // Simulate name changes
+      students[2] = "Arjun Kumar"; // changed
+      students[7] = "Priya Sharma"; // changed
+
+      const newVDOM = students.map(name => ({ name }));
+
+      // Diffing: find changes
+      let changes = [];
+      newVDOM.forEach((newNode, index) => {
+        const oldNode = oldVDOM[index];
+        if (!oldNode || oldNode.name !== newNode.name) {
+          changes.push({ index, name: newNode.name });
+        }
+      });
+
+      // Patching: apply only changes
+      const list = document.getElementById("studentList");
+      changes.forEach(change => {
+        const li = list.children[change.index];
+        if (li) {
+          li.textContent = change.name;
+          li.classList.add("updated"); // highlight updated
+        }
+      });
+
+      oldVDOM = newVDOM;
+    }
+
+    // Initial render
+    renderDirectDOM();
+    oldVDOM = students.map(name => ({ name }));
+  </script>
+</body>
+</html>
